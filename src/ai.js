@@ -247,7 +247,12 @@ export function assembleAiTheme(plan) {
       .slice(0, 80);
     let handle = pageHandle(page?.handle || title);
     if (!title || !handle) continue;
-    while (handles.has(handle)) handle = `${handle}-2`.slice(0, 60);
+    let suffix = 2;
+    const baseHandle = handle;
+    while (handles.has(handle)) {
+      const tag = `-${suffix++}`;
+      handle = `${baseHandle.slice(0, 60 - tag.length)}${tag}`;
+    }
     handles.add(handle);
     const sections = group(
       theme,
