@@ -2,13 +2,16 @@ const SAFE_LINK = /^(\/|#|https?:\/\/|mailto:|tel:)/i;
 const SAFE_IMAGE = /^https:\/\//i;
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
+function isSafeLink(value) {
+  if (value.startsWith("//") || value.startsWith("/\\")) return false;
+  return SAFE_LINK.test(value);
+}
+
 const textCheck = (fallbackMax) => (value, def) =>
   typeof value === "string" && value.length <= (def.maxLength ?? fallbackMax)
     ? null
     : `must be text up to ${def.maxLength ?? fallbackMax} characters`;
 
-// Custom CSS is nested under the storefront's wrapper, so only rules that nest are allowed, and
-// nothing that could leave the <style> element, load other style sheets or run script.
 const CSS_BLOCKED =
   /<|@import|expression\s*\(|javascript:|behavior\s*:|-moz-binding/i;
 const CSS_AT_RULE = /@([a-z-]+)/gi;
@@ -48,7 +51,7 @@ const CHECKS = {
   url: (value) =>
     typeof value === "string" &&
     value.length <= 500 &&
-    (value === "" || SAFE_LINK.test(value))
+    (value === "" || isSafeLink(value))
       ? null
       : "must be a relative path, #anchor, http(s), mailto: or tel: link",
   image: (value) =>
